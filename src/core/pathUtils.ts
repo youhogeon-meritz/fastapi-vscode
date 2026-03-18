@@ -16,6 +16,63 @@ export function stripLeadingDynamicSegments(path: string): string {
   return path.replace(/^(\{[^}]+\})+/, "") || "/"
 }
 
+function normalizePlaceholderKey(key: string): string {
+  const trimmed = key.trim()
+  const match = trimmed.match(/^\{(.+)\}$/)
+  return match ? match[1].trim() : trimmed
+}
+
+export function sanitizePathPlaceholderSubstitutions(
+  value: unknown,
+): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {}
+  }
+
+  const substitutions: Record<string, string> = {}
+
+  for (const [rawKey, rawValue] of Object.entries(value)) {
+    const key = normalizePlaceholderKey(rawKey)
+    if (!key || typeof rawValue !== "string") {
+      continue
+    }
+
+    const normalizedValue = rawValue.trim()
+    if (!normalizedValue) {
+      continue
+    }
+
+    substitutions[key] = normalizedValue
+  }
+
+  return substitutions
+}
+
+export function applyPathPlaceholderSubstitutions(
+  path: string,
+  substitutions: Record<string, string>,
+): string {
+  const originalPath = path || "/"
+  let didReplace = false
+
+  const substitutedPath = originalPath.replace(/\{([^}]+)\}/g, (match, key) => {
+    const replacement = substitutions[normalizePlaceholderKey(key)]
+    if (replacement === undefined) {
+      return match
+    }
+
+    didReplace = true
+    return replacement
+  })
+
+  if (!didReplace) {
+    return originalPath
+  }
+
+  const normalizedPath = substitutedPath.replace(/\/{2,}/g, "/") || "/"
+  return normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`
+}
+
 /**
  * Gets the directory (parent) of a URI string.
  * Works with any URI scheme (file://, vscode-vfs://, etc.).

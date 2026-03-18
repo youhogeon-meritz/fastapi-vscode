@@ -1,6 +1,6 @@
 import * as vscode from "vscode"
-import { stripLeadingDynamicSegments } from "../core/pathUtils"
 import type { HTTPMethod, RouteDefinition } from "../core/types"
+import { resolveConfiguredRoutePath } from "./routePath"
 
 const DEFAULT_HTTP_HOST = "http://localhost:8000"
 
@@ -43,7 +43,7 @@ export function buildHttpRequestContent(
   headers: Record<string, string> = {},
 ): string {
   const method = normalizeHttpMethod(route.method)
-  const path = stripLeadingDynamicSegments(route.path)
+  const path = route.path || "/"
   const normalizedHost = sanitizeHttpHost(host)
   const lines = [`${method} ${normalizedHost}${path}`]
 
@@ -64,7 +64,11 @@ export async function openRouteAsHttpDocument(
   const config = vscode.workspace.getConfiguration("fastapi")
   const host = sanitizeHttpHost(config.get("httpHost", DEFAULT_HTTP_HOST))
   const headers = sanitizeHttpHeaders(config.get("httpHeaders", {}))
-  const content = buildHttpRequestContent(route, host, headers)
+  const content = buildHttpRequestContent(
+    { ...route, path: resolveConfiguredRoutePath(route) },
+    host,
+    headers,
+  )
   const document = await vscode.workspace.openTextDocument({
     language: "http",
     content,

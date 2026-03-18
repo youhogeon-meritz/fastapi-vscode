@@ -11,7 +11,6 @@ import { ConfigService } from "./cloud/config"
 import { CloudController, getActiveWorkspaceFolder } from "./cloud/controller"
 import { clearImportCache } from "./core/importResolver"
 import { Parser } from "./core/parser"
-import { stripLeadingDynamicSegments } from "./core/pathUtils"
 import { collectRoutes, countRouters } from "./core/treeUtils"
 import type { AppDefinition, SourceLocation } from "./core/types"
 import { disposeLogger, log, showLogger } from "./utils/logger"
@@ -37,6 +36,7 @@ import {
   PathOperationTreeProvider,
 } from "./vscode/pathOperationTreeProvider"
 import { openRouteAsHttpDocument } from "./vscode/httpRequestDocument"
+import { resolveConfiguredRoutePath } from "./vscode/routePath"
 import { TestCodeLensProvider } from "./vscode/testCodeLensProvider"
 
 export const EXTENSION_ID = "FastAPILabs.fastapi-vscode"
@@ -279,6 +279,10 @@ export async function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(async (e) => {
+      if (e.affectsConfiguration("fastapi.pathPlaceholderSubstitutions")) {
+        pathOperationProvider.refresh()
+      }
+
       const requiresReload =
         e.affectsConfiguration("fastapi.cloud.enabled") ||
         e.affectsConfiguration("fastapi.codeLens.enabled") ||
@@ -425,7 +429,7 @@ function registerCommands(
           vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? ""
         const items = collectRoutes(pathOperationProvider.getApps())
           .map((route) => {
-            const path = stripLeadingDynamicSegments(route.path)
+            const path = resolveConfiguredRoutePath(route)
             return {
               label: `${route.method.toUpperCase()} ${path}`,
               iconPath: getMethodSvgIcon(extensionUri, route.method),
@@ -463,9 +467,7 @@ function registerCommands(
       (item: PathOperationTreeItem) => {
         if (item.type === "route") {
           incrementRouteCopied()
-          vscode.env.clipboard.writeText(
-            stripLeadingDynamicSegments(item.route.path),
-          )
+          vscode.env.clipboard.writeText(resolveConfiguredRoutePath(item.route))
         }
       },
     ),

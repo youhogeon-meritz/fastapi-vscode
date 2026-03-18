@@ -364,6 +364,15 @@
           "default": "http://localhost:8000",
           "scope": "resource",
           "description": "Base host used when creating untitled `.http` requests from a path operation. Example: `https://api.example.com`."
+        },
+        "fastapi.pathPlaceholderSubstitutions": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Optional replacements for unresolved path placeholders such as {variable}. Keys may be written with or without braces. Values are inserted into endpoint labels, Copy Path, and Open as HTTP output. Example: { \"variable\": \"/api/v1\" }."
         }
       }
     }

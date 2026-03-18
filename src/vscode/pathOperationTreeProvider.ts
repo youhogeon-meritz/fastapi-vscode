@@ -15,6 +15,7 @@ import type {
   RouteMethod,
   RouterDefinition,
 } from "../core/types"
+import { resolveConfiguredRoutePath } from "./routePath"
 
 export type PathOperationTreeItem =
   | { type: "workspace"; label: string; apps: AppDefinition[] }
@@ -81,8 +82,7 @@ export function getRouterLabel(
 }
 
 export function getRouteLabel(route: RouteDefinition): string {
-  // e.g. "{settings.version}/users" -> "/users"
-  const displayPath = stripLeadingDynamicSegments(route.path)
+  const displayPath = route.path || "/"
   return route.method === "WEBSOCKET"
     ? displayPath
     : `${route.method} ${displayPath}`
@@ -270,7 +270,12 @@ export class PathOperationTreeProvider
       }
 
       case "route": {
-        const routeItem = new TreeItem(getRouteLabel(element.route))
+        const displayPath = resolveConfiguredRoutePath(element.route)
+        const routeItem = new TreeItem(
+          element.route.method === "WEBSOCKET"
+            ? displayPath
+            : `${element.route.method} ${displayPath}`,
+        )
         routeItem.description = element.route.deprecated
           ? `${element.route.functionName} · deprecated`
           : element.route.functionName
@@ -279,7 +284,7 @@ export class PathOperationTreeProvider
           element.route.method,
         )
         routeItem.contextValue = "route"
-        const tooltipPath = stripLeadingDynamicSegments(element.route.path)
+        const tooltipPath = displayPath
         const deprecatedSection = element.route.deprecated
           ? "\n\n$(warning) **Deprecated**"
           : ""
