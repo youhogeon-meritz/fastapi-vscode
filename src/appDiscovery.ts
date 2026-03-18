@@ -202,11 +202,15 @@ export async function discoverFastAPIApps(
     }
 
     for (const candidate of candidates) {
+      log(
+        `Evaluating FastAPI candidate ${candidate.filePath}${candidate.variableName ? ` (target: ${candidate.variableName})` : ""}`,
+      )
       const projectRoot = await findProjectRoot(
         candidate.filePath,
         folder.uri.toString(),
         vscodeFileSystem,
       )
+      log(`Resolved project root for candidate: ${projectRoot}`)
       const routerNode = await buildRouterGraph(
         candidate.filePath,
         parser,
@@ -219,6 +223,11 @@ export async function discoverFastAPIApps(
         const app = routerNodeToAppDefinition(routerNode, folder.uri.fsPath)
         folderApps.push(app)
         apps.push(app)
+        log(
+          `Discovered FastAPI app ${app.name} with ${app.routes.length} flattened route(s) from ${candidate.filePath}`,
+        )
+      } else {
+        log(`Candidate did not produce a router graph: ${candidate.filePath}`)
       }
     }
 

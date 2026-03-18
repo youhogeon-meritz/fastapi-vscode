@@ -5,6 +5,8 @@
 import type { Node } from "web-tree-sitter"
 import type {
   FactoryCallInfo,
+  FunctionCallInfo,
+  FunctionInfo,
   ImportedName,
   ImportInfo,
   IncludeRouterInfo,
@@ -337,6 +339,112 @@ function hasAncestor(node: Node, ancestorType: string): boolean {
   return false
 }
 
+function getEnclosingFunctionName(node: Node): string | undefined {
+  let parent = node.parent
+  while (parent) {
+    if (parent.type === "function_definition") {
+      return parent.childForFieldName("name")?.text
+    }
+    parent = parent.parent
+  }
+  return undefined
+}
+
+function extractParameterName(node: Node): string | null {
+  if (node.type === "identifier") {
+    return node.text
+  }
+
+  const nameNode = node.childForFieldName("name")
+  if (nameNode) {
+    return extractParameterName(nameNode)
+  }
+
+  for (const child of node.namedChildren) {
+    const parameterName = extractParameterName(child)
+    if (parameterName) {
+      return parameterName
+    }
+  }
+
+  return null
+}
+
+export function functionExtractor(node: Node): FunctionInfo | null {
+  if (node.type !== "function_definition") {
+    return null
+  }
+
+  const nameNode = node.childForFieldName("name")
+  if (!nameNode) {
+    return null
+  }
+
+  const parametersNode = node.childForFieldName("parameters")
+  const parameters: string[] = []
+  for (const child of parametersNode?.namedChildren ?? []) {
+    const parameterName = extractParameterName(child)
+    if (parameterName) {
+      parameters.push(parameterName)
+    }
+  }
+
+  return {
+    name: nameNode.text,
+    parameters,
+    line: node.startPosition.row + 1,
+    column: node.startPosition.column,
+  }
+}
+
+export function functionCallExtractor(node: Node): FunctionCallInfo | null {
+  if (node.type !== "call") {
+    return null
+  }
+
+  const functionNode = node.childForFieldName("function")
+  if (!functionNode) {
+    return null
+  }
+
+  let functionName: string
+  if (functionNode.type === "identifier") {
+    functionName = functionNode.text
+  } else if (functionNode.type === "attribute") {
+    const objectNode = functionNode.childForFieldName("object")
+    const attributeNode = functionNode.childForFieldName("attribute")
+    if (!objectNode || !attributeNode) {
+      return null
+    }
+    functionName = `${objectNode.text}.${attributeNode.text}`
+  } else {
+    return null
+  }
+
+  const argumentsNode = node.childForFieldName("arguments")
+  const args =
+    argumentsNode?.namedChildren.filter((child) => child.type !== "comment") ??
+    []
+
+  const positionalArgs = args
+    .filter((arg) => arg.type !== "keyword_argument")
+    .map((arg) => arg.text)
+  const keywordArgs = args
+    .filter((arg) => arg.type === "keyword_argument")
+    .map((arg) => ({
+      name: arg.childForFieldName("name")?.text ?? "",
+      value: arg.childForFieldName("value")?.text ?? "",
+    }))
+    .filter((arg) => arg.name.length > 0)
+
+  return {
+    functionName,
+    positionalArgs,
+    keywordArgs,
+    scope: getEnclosingFunctionName(node),
+  }
+}
+
 /** Parses a module path, extracting relative dots if present */
 function parseModulePath(rawPath: string): {
   modulePath: string
@@ -572,6 +680,7 @@ export function includeRouterExtractor(node: Node): IncludeRouterInfo | null {
     router: routerNode?.text ?? "",
     prefix,
     tags,
+    scope: getEnclosingFunctionName(node),
   }
 }
 
@@ -590,6 +699,7 @@ export function mountExtractor(node: Node): MountInfo | null {
     owner: call.object,
     path: pathNode ? extractPathFromNode(pathNode) : "",
     app: appNode?.text ?? "",
+    scope: getEnclosingFunctionName(node),
   }
 }
 

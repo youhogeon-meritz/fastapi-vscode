@@ -20,6 +20,10 @@ export function log(message: string): void {
   getOutputChannel().info(message)
 }
 
+export function logWarning(message: string): void {
+  getOutputChannel().warn(message)
+}
+
 export function logError(message: string, error?: unknown): void {
   if (error instanceof Error) {
     getOutputChannel().error(`${message}: ${error.message}`)
@@ -28,6 +32,10 @@ export function logError(message: string, error?: unknown): void {
   } else {
     getOutputChannel().error(message)
   }
+}
+
+export function showLogger(preserveFocus = false): void {
+  getOutputChannel().show(preserveFocus)
 }
 
 export function disposeLogger(): void {

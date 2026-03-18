@@ -14,7 +14,7 @@ import { Parser } from "./core/parser"
 import { stripLeadingDynamicSegments } from "./core/pathUtils"
 import { collectRoutes, countRouters } from "./core/treeUtils"
 import type { AppDefinition, SourceLocation } from "./core/types"
-import { disposeLogger, log } from "./utils/logger"
+import { disposeLogger, log, showLogger } from "./utils/logger"
 import {
   createTimer,
   flushSessionSummary,
@@ -36,6 +36,7 @@ import {
   type PathOperationTreeItem,
   PathOperationTreeProvider,
 } from "./vscode/pathOperationTreeProvider"
+import { openRouteAsHttpDocument } from "./vscode/httpRequestDocument"
 import { TestCodeLensProvider } from "./vscode/testCodeLensProvider"
 
 export const EXTENSION_ID = "FastAPILabs.fastapi-vscode"
@@ -470,6 +471,15 @@ function registerCommands(
     ),
 
     vscode.commands.registerCommand(
+      "fastapi-vscode.openPathOperationAsHttp",
+      async (item: PathOperationTreeItem) => {
+        if (item.type === "route") {
+          await openRouteAsHttpDocument(item.route)
+        }
+      },
+    ),
+
+    vscode.commands.registerCommand(
       "fastapi-vscode.goToRouter",
       (item: PathOperationTreeItem) => {
         if (item.type === "router") {
@@ -484,6 +494,10 @@ function registerCommands(
           "https://github.com/fastapi/fastapi-vscode/issues/new?labels=bug",
         ),
       )
+    }),
+
+    vscode.commands.registerCommand("fastapi-vscode.showExtensionLogs", () => {
+      showLogger()
     }),
 
     vscode.commands.registerCommand("fastapi-vscode.toggleRouters", () => {

@@ -63,12 +63,27 @@ export interface ImportInfo {
   relativeDots: number
 }
 
+export interface FunctionInfo {
+  name: string
+  parameters: string[]
+  line: number
+  column: number
+}
+
+export interface FunctionCallInfo {
+  functionName: string
+  positionalArgs: string[]
+  keywordArgs: { name: string; value: string }[]
+  scope?: string
+}
+
 export interface IncludeRouterInfo {
   // The app or router with the include_router call
   owner: string
   router: string
   prefix: string
   tags: string[]
+  scope?: string
 }
 
 export interface MountInfo {
@@ -76,6 +91,7 @@ export interface MountInfo {
   owner: string
   path: string
   app: string
+  scope?: string
 }
 
 export interface FactoryCallInfo {
@@ -91,6 +107,8 @@ export interface FileAnalysis {
   mounts: MountInfo[]
   imports: ImportInfo[]
   factoryCalls: FactoryCallInfo[]
+  functions: FunctionInfo[]
+  functionCalls: FunctionCallInfo[]
 }
 
 export interface RouterNode {

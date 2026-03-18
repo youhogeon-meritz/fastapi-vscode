@@ -9,6 +9,8 @@ import {
   collectStringVariables,
   decoratorExtractor,
   factoryCallExtractor,
+  functionCallExtractor,
+  functionExtractor,
   getNodesByType,
   importExtractor,
   includeRouterExtractor,
@@ -55,10 +57,14 @@ export function analyzeTree(tree: Tree, filePath: string): FileAnalysis {
     .map((node) => routerExtractor(node, apiRouterNames, fastAPINames))
     .filter(notNull)
 
+  const functionDefinitions = nodesByType.get("function_definition") ?? []
+  const functions = functionDefinitions.map(functionExtractor).filter(notNull)
+
   // Get all include_router and mount calls
   const callNodes = nodesByType.get("call") ?? []
   const includeRouters = callNodes.map(includeRouterExtractor).filter(notNull)
   const mounts = callNodes.map(mountExtractor).filter(notNull)
+  const functionCalls = callNodes.map(functionCallExtractor).filter(notNull)
 
   // Get all import statements
   const importNodes = nodesByType.get("import_statement") ?? []
@@ -90,6 +96,8 @@ export function analyzeTree(tree: Tree, filePath: string): FileAnalysis {
     mounts,
     imports,
     factoryCalls,
+    functions,
+    functionCalls,
   }
 }
 

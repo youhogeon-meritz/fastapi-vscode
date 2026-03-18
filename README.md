@@ -1,56 +1,8 @@
-# FastAPI extension for Visual Studio Code
+# FastAPI extension for Visual Studio Code (를 개조한 것)
 
-A Visual Studio Code extension for FastAPI application development. Available on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=FastAPILabs.fastapi-vscode).
+## 원본 README
+[fastapi/fastapi-vscode](https://github.com/fastapi/fastapi-vscode)
 
-## Overview
-
-This extension enhances the FastAPI development experience in Visual Studio Code by providing:
-
-### Path Operation Explorer
-
-The Path Operation Explorer provides a hierarchical tree view of all FastAPI routes in your application. You can expand routers to see their associated path operations, and click on any route to jump directly to its definition in the code. You can also jump to router definitions by right-clicking on a router node.
-
-![Path Operation Explorer GIF](media/walkthrough/path-operations.gif)
-
-### Search for routes
-
-Using ctrl+shift+E (cmd+shift+E on Mac), you can open the Command Palette and quickly search for routes by path, method, or name.
-
-![Search Routes GIF](media/walkthrough/search.gif)
-
-### CodeLens for test client calls
-
-CodeLens links appear above HTTP client calls like `client.get('/items')`, letting you jump directly to the matching route definition.
-
-![CodeLens GIF](media/walkthrough/codelens.gif)
-
-### Deploy to FastAPI Cloud
-
-Deploy your application directly to [FastAPI Cloud](https://fastapicloud.com/) from the status bar with zero config or frustration.
-
-![Deploy GIF](media/walkthrough/deploy.gif)
-
-### View FastAPI Cloud application logs
-
-View real-time logs from your FastAPI Cloud deployed applications directly within VS Code, with support for filtering by log level and text search.
-
-![Logs GIF](media/walkthrough/logs.gif)
-
-## Settings and customization
-
-| Setting | Description | Default |
-|---------|-------------|---------|
-| `fastapi.entryPoint` | Entry point for the main FastAPI application in module notation (e.g., `my_app.main:app`). If not set, the extension searches `pyproject.toml` and common locations. | `""` (auto-detect) |
-| `fastapi.codeLens.enabled` | Show CodeLens links above test client calls (e.g., `client.get('/items')`) to navigate to the corresponding route definition. | `true` |
-| `fastapi.cloud.enabled` | Enable FastAPI Cloud integration (status bar, deploy commands). | `true` |
-| `fastapi.telemetry.enabled` | Send anonymous usage data to help improve the extension. See [TELEMETRY.md](TELEMETRY.md) for details on what is collected. | `true` |
-
-The extension automatically discovers your FastAPI app by scanning for files that instantiate `FastAPI()`. If auto-detection doesn't work for your project structure, you can specify an entrypoint via `[tool.fastapi]` in `pyproject.toml` or the `fastapi.entryPoint` VS Code setting.
-
-## Data and telemetry
-
-The FastAPI extension collects anonymous usage data and sends it to FastAPI to help improve the extension. You can disable telemetry by setting `fastapi.telemetry.enabled` to `false`. Read our [TELEMETRY.md](TELEMETRY.md) for details on what we collect and what we don't.
-
-## License 
-MIT
-
+## 변경 사항
+* `include_router`가 다른 곳에 존재해도 router들을 잘 인식하도록 함
+* endpoint 우클릭 메뉴에 `Open as HTTP` 추가

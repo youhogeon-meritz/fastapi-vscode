@@ -68,6 +68,12 @@
         "category": "FastAPI"
       },
       {
+        "command": "fastapi-vscode.openPathOperationAsHttp",
+        "title": "Open as HTTP",
+        "category": "FastAPI",
+        "icon": "$(new-file)"
+      },
+      {
         "command": "fastapi-vscode.goToRouter",
         "title": "Go to Router Definition",
         "category": "FastAPI"
@@ -76,6 +82,12 @@
         "command": "fastapi-vscode.reportIssue",
         "title": "Report Issue...",
         "category": "FastAPI"
+      },
+      {
+        "command": "fastapi-vscode.showExtensionLogs",
+        "title": "Show Extension Logs",
+        "category": "FastAPI",
+        "icon": "$(output)"
       },
       {
         "command": "fastapi-vscode.searchPathOperations",
@@ -128,12 +140,19 @@
           "when": "false"
         },
         {
+          "command": "fastapi-vscode.openPathOperationAsHttp",
+          "when": "false"
+        },
+        {
           "command": "fastapi-vscode.goToRouter",
           "when": "false"
         },
         {
           "command": "fastapi-vscode.linkApp",
           "when": "config.fastapi.cloud.enabled"
+        },
+        {
+          "command": "fastapi-vscode.showExtensionLogs"
         },
         {
           "command": "fastapi-vscode.unlinkApp",
@@ -172,7 +191,12 @@
         {
           "command": "fastapi-vscode.copyPathOperationPath",
           "when": "view == path-operation-explorer && viewItem == route",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "fastapi-vscode.openPathOperationAsHttp",
+          "when": "view == path-operation-explorer && viewItem == route",
+          "group": "navigation@2"
         },
         {
           "command": "fastapi-vscode.goToRouter",
@@ -210,6 +234,7 @@
           "id": "fastapi-cloud-logs",
           "name": "Logs",
           "type": "webview",
+          "icon": "media/icons/logo-outline.svg",
           "when": "config.fastapi.cloud.enabled"
         }
       ]
@@ -324,20 +349,35 @@
           "default": true,
           "scope": "window",
           "description": "Enable telemetry to help improve the extension. No personal data is collected."
+        },
+        "fastapi.httpHeaders": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Default HTTP headers added to requests created by the Open as HTTP command. Example: { \"Authorization\": \"Bearer <token>\" }."
+        },
+        "fastapi.httpHost": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "scope": "resource",
+          "description": "Base host used when creating untitled `.http` requests from a path operation. Example: `https://api.example.com`."
         }
       }
     }
   },
   "scripts": {
-    "vscode:prepublish": "bun run esbuild.js --production",
-    "compile": "bun run esbuild.js",
-    "watch": "bun run esbuild.js --watch",
+    "vscode:prepublish": "node esbuild.js --production",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
     "package": "vsce package",
     "publish:marketplace": "vsce publish",
     "lint": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true src/",
-    "test": "bun run compile && vscode-test",
+    "test": "npm run compile && vscode-test",
     "test:coverage": "bash scripts/test-coverage.sh",
-    "test:web": "bun run compile && bunx @vscode/test-web --extensionDevelopmentPath=. --browserType=none",
+    "test:web": "npm run compile && npx @vscode/test-web --extensionDevelopmentPath=. --browserType=none",
     "typecheck": "tsc --noEmit",
     "prepare": "husky"
   },
