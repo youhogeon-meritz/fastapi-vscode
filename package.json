@@ -365,6 +365,19 @@
           "scope": "resource",
           "description": "Base host used when creating untitled `.http` requests from a path operation. Example: `https://api.example.com`."
         },
+        "fastapi.openApiPath": {
+          "type": "string",
+          "default": "openapi.json",
+          "scope": "resource",
+          "description": "Location of the OpenAPI document used by Open as HTTP. Supports a full URL or a path like `openapi.json`. Non-URL values are resolved relative to `fastapi.httpHost`."
+        },
+        "fastapi.openApiTimeout": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 1,
+          "scope": "resource",
+          "description": "Timeout in milliseconds for fetching the OpenAPI document used by Open as HTTP."
+        },
         "fastapi.pathPlaceholderSubstitutions": {
           "type": "object",
           "default": {},
